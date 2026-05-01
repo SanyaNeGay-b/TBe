@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Эльгария: Тёмное Время | Генератор персонажа</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0b0a0f;
+            background-image: radial-gradient(circle at 30% 10%, #1f1b2c, #0b0a0f);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 20px 30px 20px; /* небольшой равномерный отступ */
+            font-family: 'Philosopher', serif;
+            color: #e0d6c2;
+            position: relative;
+            /* убрали overflow: hidden — теперь можно скроллить */
+        }
+
+        /* Анимированный фон */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #c9a84c;
+            border-radius: 50%;
+            opacity: 0;
+            animation: floatUp 8s infinite;
+            box-shadow: 0 0 8px #c9a84c, 0 0 15px #c9a84c80;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            30% {
+                transform: translateY(70vh) translateX(20px) scale(1);
+                opacity: 0.6;
+            }
+            60% {
+                transform: translateY(30vh) translateX(-20px) scale(0.8);
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-10vh) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        /* Туманная дымка */
+        .fog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 50% 80%, rgba(201, 168, 76, 0.05) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #c9a84c;
+            text-shadow: 0 0 15px #c9a84c80;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle { color: #8b7b6b; font-style: italic; margin-bottom: 25px; }
+
+        button {
+            background: linear-gradient(145deg, #1a1426, #2a1f3a);
+            color: #c9a84c;
+            border: 1px solid #5e4a3c;
+            padding: 14px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.8), 0 0 15px #c9a84c40;
+            transition: 0.3s ease;
+            margin-bottom: 25px;
+            font-family: 'Philosopher', sans-serif;
+        }
+
+        button:hover { background: #2d2342; border-color: #c9a84c; box-shadow: 0 5px 25px #c9a84c70; }
+        button:active { transform: scale(0.96); }
+
+        .card {
+            background: rgba(18, 15, 26, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid #5e4a3c;
+            border-radius: 25px;
+            padding: 25px 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.7), inset 0 0 30px #c9a84c10;
+            text-align: left;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            pointer-events: none;
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .field { margin-bottom: 16px; border-bottom: 1px dashed #3a2f2a; padding-bottom: 10px; }
+        .field:last-of-type { border-bottom: none; }
+        .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8b7b6b;
+            margin-bottom: 4px;
+        }
+        .value { font-size: 1.1rem; color: #e0d6c2; line-height: 1.4; }
+    </style>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+<div class="fog"></div>
+
+<div class="container">
+    <h1>⚜️ Эльгария ⚜️</h1>
+    <div class="subtitle">Тёмное Время · Генератор судеб</div>
+    <button onclick="generateCharacter()">🩸 Призвать персонажа</button>
+    <div class="card" id="characterCard">
+        <div class="field"><div class="label">ФИО</div><div class="value" id="fio"></div></div>
+        <div class="field"><div class="label">Происхождение</div><div class="value" id="origin"></div></div>
+        <div class="field"><div class="label">Народность</div><div class="value" id="race"></div></div>
+        <div class="field"><div class="label">Владение магией</div><div class="value" id="magic"></div></div>
+        <div class="field"><div class="label">Принадлежность</div><div class="value" id="affiliation"></div></div>
+        <div class="field"><div class="label">Умения</div><div class="value" id="skills"></div></div>
+        <div class="field"><div class="label">Характер</div><div class="value" id="character"></div></div>
+        <div class="field"><div class="label">Место появления</div><div class="value" id="spawnLocation"></div></div>
+    </div>
+</div>
+
+<script>
+    // ======================== БАЗЫ ДАННЫХ ========================
+    const names = {
+        human: {
+            male: [
+                "Аэтий","Марцелл","Луций","Корвус","Гелий","Тит","Септимий","Валериан","Октавиан","Максим",
+                "Флавий","Квинт","Децим","Люций","Аврелий","Гюнтер","Тельман","Осташ","Ролл","Акино",
+                "Така","Сай","Аттала","Арем","Ифи","Сейфич","Либе","Албро","Барап","Сетепо","Манмат","Себр"
+            ],
+            female: [
+                "Валерия","Ливия","Альбина","Октавия","Корнелия","Юлия","Флавия","Лукреция","Аквилия",
+                "Сульпиция","Марция","Плавтия","Цецилия","Випсания","Лорейн","Наитти","Меари","Илеи",
+                "Фаврия","Инли","Ирис","Кетцила","Йими","Чурупа","Айретто","Кециль","Элон","Фань Еро"
+            ],
+            surnames: [
+                "Альдарийский","Железный","Серебряный","Мудрый","Храбрый","Непокорный","Тихий","Тёмный",
+                "Светлый","Стальной","Золотой","Вечный","Ласепр","Манмат","Токина","Фераваль"
+            ]
+        },
+        elf: {
+            male: [
+                "Аэллари","Тирандис","Иллитиан","Веландрис","Келебрим","Наэрис","Лориэн","Финелрод",
+                "Талланор","Эльронд","Варколь","Цафир","Грай","Неочу","Изаче","Адреш","Эноро",
+                "Вайтер","Хтони","Казнон","Палон","Кадораш","Несстрис","Елеон","Некриф","Гивриш",
+                "Монрек","Зур","Ферваль"
+            ],
+            female: [
+                "Тиранда","Зильвана","Альдариэль","Ириэль","Лотиэль","Ниэль","Галадриэль","Ариэн",
+                "Линдир","Мираэль","Лорейн","Наитти","Вапрол","Цукен","Смить","Миморо","Меари",
+                "Илеи","Фаврия","Инли","Айретто","Сейфич","Тадон","Мэарику"
+            ],
+            surnames: [
+                "Звездный Свет","Лунный Лист","Серебряный Ручей","Вечная Песнь","Тихий Ветер",
+                "Древний Лес","Хрустальный Взгляд","Фаджэву","Напапина","Ий-мий","Шншдл"
+            ]
+        },
+        orc: {
+            male: [
+                "Груммаш","Мазг","Ургхал","Драгг","Крэш","Тарг","Ругнак","Горгол","Шарг","Бруз",
+                "Чми-Укен","Нри","Смить","Фаджэву","Моолик","Ташкана","Хэкох","Юфэ","Чазам","Монрек","Зур"
+            ],
+            female: [
+                "Тхара","Ворка","Шара","Гашна","Урза","Мазга","Крига","Зорна","Рагна","Дугра",
+                "Напапина","Ий-мий","Чурупа","Какэто","Пажалин","Ташкана","Мэарику Токина"
+            ],
+            surnames: [
+                "Кровавый Клык","Чёрный Топор","Ярость Горы","Железная Челюсть","Пламя Войны","Громовой Удар"
+            ]
+        },
+        dwarf: {
+            male: [
+                "Торин","Двалин","Балин","Нори","Гимли","Трайн","Фарин","Дори","Оин","Глоин",
+                "Грай","Цукен","Вапрол","Смить","Изаче","Адреш","Барап","Албро","Себр","Ласепр"
+            ],
+            female: [
+                "Дис","Фрея","Брин","Хельга","Сигрун","Гудрун","Тора","Вальда","Берта","Инга",
+                "Кециль","Меари","Фаврия","Ирис","Айретто","Йими"
+            ],
+            surnames: [
+                "Каменный Молот","Железный Сапог","Золотая Борода","Глубокая Шахта",
+                "Гранитный Лоб","Тяжёлый Топор","Зур","Гивриш"
+            ]
+        },
+        fey: {
+            male: [
+                "Лютиэн","Оберон","Пак","Робин","Финнеас","Бриз","Шепот","Туман","Листопад","Светляк",
+                "Варколь","Цафир","Грай","Неочу","Изаче","Адреш","Эноро","Вайтер","Хтони","Казнон",
+                "Палон","Кадораш","Несстрис","Елеон","Некриф","Гивриш","Монрек","Ферваль"
+            ],
+            female: [
+                "Титания","Ариэль","Нимфа","Изель","Кора","Флора","Эхо","Мелодия","Росинка","Сильвана",
+                "Лорейн","Наитти","Вапрол","Цукен","Смить","Миморо","Меари","Илеи","Фаврия","Инли",
+                "Айретто","Сейфич","Тадон","Мэарику","Йими","Кетцила","Ирис","Чурупа"
+            ],
+            surnames: [
+                "из Древнего Леса","Танцующий с Ветром","Сплетающий Сны","Дикая Песня",
+                "Лунная Тень","Шёпот Ручья","Фань Еро","Напапина","Ий-мий"
+            ]
+        },
+        other: {
+            first: [
+                "Зар","Ксент","Морф","Никс","Тифон","Эрида","Хаос","Эреб","Нюкта","Гемера",
+                "Шншдл","Чми-Укен","Фаджэву","Кадораш","Несстрис","Чурупа","Какэто","Пажалин",
+                "Моолик","Ташкана","Хэкох","Юфэ","Некриф","Чазам","Тадон","Мэарику Токина",
+                "Ий-мий","Напапина","Гивриш","Зур","Ферваль"
+            ],
+            last: [
+                "Бездны","Тысячи Лиц","Вечного Голода","Пустоты","Древней Крови","Забвения",
+                "Семи Огней","Мерцающих Надломов"
+            ]
+        }
+    };
+
+    const regions = [
+        "Столица Альдемар",
+        "Имперская Дуга",
+        "Драконий Хребет",
+        "Мировые просторы",
+        "Пустоши Вейлара"
+    ];
+
+    const raceWeights = {
+        "Столица Альдемар":     [45, 3, 0, 5, 3, 5],
+        "Имперская Дуга":       [50, 4, 0, 6, 4, 4],
+        "Драконий Хребет":      [25, 5, 20, 20, 10, 5],
+        "Мировые просторы":     [20, 15, 25, 15, 15, 10],
+        "Пустоши Вейлара":      [20, 8, 10, 5, 15, 7]
+    };
+    const raceList = ["Люди", "Эльфы", "Орки", "Гномы", "Фейри", "Другое"];
+    const raceKeys = ["human", "elf", "orc", "dwarf", "fey", "other"];
+
+    const magicTypes = ["Отсутствует", "Базовая", "Школа магии", "Магическая Академия", "Запрещённая"];
+    const baseMagicWeights = [15, 55, 15, 5, 10];
+
+    const affiliationsList = ["Вольный", "Наёмник", "Великий дом", "Магическая гильдия", "Церковь", "Культ", "Купец"];
+    const baseAffiliationWeights = [25, 20, 5, 5, 10, 10, 15];
+
+    const skillPools = {
+        combat: ["Владение мечом","Тактика боя","Выживание в дикой местности","Меткость","Крепкая защита","Рукопашный бой"],
+        magic: ["Теория магии","Управление потоками маны","Артефакторика","Алхимия","Чтение древних текстов","Сотворение иллюзий"],
+        stealth: ["Скрытность","Отравление","Обман и маскировка","Взлом замков","Карманные кражи"],
+        social: ["Красноречие","Дипломатия","Запугивание","Знание этикета","Сбор слухов"],
+        wild: ["Охота","Следопытство","Укрощение зверей","Знание трав","Ориентирование по звёздам"],
+        divine: ["Исцеление","Благословение оружия","Изгнание нежити","Проповедь","Ритуалы очищения"],
+        forbidden: ["Демонология","Проклятия","Некромантия","Жертвоприношения","Тайные обряды"],
+        trade: ["Торговля","Оценка товаров","Бухгалтерия","Знание рынков","Переговоры","Контрабанда"]
+    };
+
+    const traits = [
+        "Храбрый","Трусливый","Жестокий","Милосердный","Честный","Лживый","Жадный","Щедрый",
+        "Хитрый","Простодушный","Мрачный","Весёлый","Терпеливый","Вспыльчивый","Преданный",
+        "Эгоистичный","Любознательный","Равнодушный","Оптимистичный","Пессимистичный",
+        "Сдержанный","Импульсивный","Расчётливый","Мечтательный","Практичный","Надменный",
+        "Скромный","Властный","Покорный","Добросердечный","Злопамятный","Великодушный",
+        "Циничный","Наивный","Безрассудный","Осторожный","Фанатичный","Скептичный"
+    ];
+
+    // ======================== ГЕНЕРАЦИЯ ЧАСТИЦ ========================
+    function createParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.animationDuration = 6 + Math.random() * 8 + 's';
+            container.appendChild(particle);
+        }
+    }
+
+    // ======================== ЛОГИКА ГЕНЕРАЦИИ ========================
+    function getRandomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function weightedRandom(items, weights) {
+        let sum = 0, cumulative = [];
+        for (let i = 0; i < weights.length; i++) {
+            sum += weights[i];
+            cumulative[i] = sum;
+        }
+        let r = Math.random() * sum;
+        for (let i = 0; i < cumulative.length; i++) {
+            if (r < cumulative[i]) return items[i];
+        }
+        return items[items.length - 1];
+    }
+
+    function generateFullName(raceKey) {
+        let raceData = names[raceKey] || names.other;
+        if (!raceData.male && !raceData.female) {
+            return getRandomItem(raceData.first) + " " + getRandomItem(raceData.last);
+        }
+        let gender = Math.random() < 0.5 ? 'male' : 'female';
+        let firstName = getRandomItem(raceData[gender]);
+        let lastName = getRandomItem(raceData.surnames || raceData.last || ["Безымянный"]);
+        return firstName + " " + lastName;
+    }
+
+    function generateCharacter() {
+        const card = document.getElementById('characterCard');
+        // Скрываем карточку перед обновлением
+        card.classList.remove('visible');
+
+        setTimeout(() => {
+            // 1. Происхождение
+            let region = getRandomItem(regions);
+
+            // 2. Народность
+            let weights = raceWeights[region];
+            let chosenRaceKey = weightedRandom(raceKeys, weights);
+            let raceName = raceList[raceKeys.indexOf(chosenRaceKey)];
+
+            // 3. ФИО
+            let fullName = generateFullName(chosenRaceKey);
+
+            // 4. Владение магией
+            let magicWeights = [...baseMagicWeights];
+            const basic = 1, school = 2, academy = 3, forbidden = 4;
+            if (region === "Столица Альдемар") {
+                magicWeights[academy] += 20; magicWeights[school] += 10; magicWeights[forbidden] -= 5;
+            } else if (region === "Имперская Дуга") {
+                magicWeights[school] += 10; magicWeights[academy] -= 2;
+            } else if (region === "Мировые просторы") {
+                magicWeights[school] += 10; magicWeights[forbidden] += 10; magicWeights[academy] -= 3;
+            } else if (region === "Драконий Хребет") {
+                magicWeights[forbidden] += 15; magicWeights[basic] -= 5; magicWeights[academy] -= 3;
+            } else if (region === "Пустоши Вейлара") {
+                magicWeights[forbidden] += 15; magicWeights[0] += 5; magicWeights[academy] -= 3;
+            }
+            if (chosenRaceKey === "orc") {
+                magicWeights[basic] -= 15; magicWeights[school] -= 10; magicWeights[academy] -= 5;
+            } else if (chosenRaceKey === "fey") {
+                magicWeights[school] -= 3; magicWeights[academy] -= 5; magicWeights[basic] += 10;
+            } else if (chosenRaceKey === "dwarf") {
+                magicWeights[school] -= 3; magicWeights[academy] -= 5; magicWeights[basic] += 5;
+            } else if (chosenRaceKey === "elf") {
+                magicWeights[forbidden] -= 5; magicWeights[school] += 5;
+            }
+            magicWeights = magicWeights.map(w => w < 0 ? 0 : w);
+            let magicType = weightedRandom(magicTypes, magicWeights);
+
+            // 5. Принадлежность
+            let affWeights = [...baseAffiliationWeights];
+            const freeIdx = 0, mercIdx = 1, houseIdx = 2, guildIdx = 3, churchIdx = 4, cultIdx = 5, merchantIdx = 6;
+            if (region === "Столица Альдемар" || region === "Имперская Дуга") {
+                affWeights[houseIdx] += 10;
+                affWeights[guildIdx] += (region === "Столица Альдемар" ? 15 : 3);
+                affWeights[churchIdx] += (region === "Столица Альдемар" ? 10 : 3);
+                affWeights[cultIdx] -= 3;
+                affWeights[merchantIdx] += 5;
+            } else {
+                affWeights[houseIdx] = 0;
+                affWeights[guildIdx] = 0;
+                if (region === "Драконий Хребет") affWeights[churchIdx] = 1;
+                if (region === "Мировые просторы" || region === "Пустоши Вейлара") affWeights[cultIdx] += 12;
+                affWeights[merchantIdx] += 3;
+            }
+            if (chosenRaceKey !== "human") {
+                affWeights[houseIdx] = Math.floor(affWeights[houseIdx] * 0.2);
+                affWeights[churchIdx] = 0;
+            }
+            if (chosenRaceKey === "orc") {
+                affWeights[merchantIdx] = Math.floor(affWeights[merchantIdx] * 0.25);
+            }
+            if (chosenRaceKey === "fey") affWeights[guildIdx] = Math.floor(affWeights[guildIdx] * 0.3);
+            if (magicType === "Магическая Академия") affWeights[guildIdx] += 10;
+            else if (magicType === "Школа магии") affWeights[guildIdx] += 3;
+            if (magicType === "Запрещённая") affWeights[cultIdx] += 15;
+            affWeights = affWeights.map(w => w < 0 ? 0 : w);
+            let affiliation = weightedRandom(affiliationsList, affWeights);
+
+            // 6. Умения
+            let pools = [];
+            if (affiliation === "Наёмник" || (affiliation === "Вольный" && region.includes("Пустоши"))) pools.push("combat");
+            if (magicType === "Магическая Академия" || magicType === "Школа магии" || magicType === "Базовая") pools.push("magic");
+            if (magicType === "Запрещённая" || affiliation === "Культ") pools.push("forbidden");
+            if (affiliation === "Церковь") pools.push("divine");
+            if (affiliation === "Вольный" && (region === "Мировые просторы" || region === "Драконий Хребет")) pools.push("wild");
+            if (affiliation === "Великий дом") pools.push("social");
+            if (affiliation === "Купец") pools.push("trade");
+            if (chosenRaceKey === "dwarf") { pools.push("combat","magic","trade"); }
+            if (chosenRaceKey === "elf") { pools.push("magic","wild"); }
+            if (chosenRaceKey === "orc") { pools.push("combat","wild"); }
+            if (chosenRaceKey === "fey") { pools.push("stealth","magic"); }
+            pools.push("social","stealth");
+            pools = [...new Set(pools)];
+            let skillCount = Math.random() < 0.5 ? 2 : 3;
+            let allPossible = pools.flatMap(p => skillPools[p] || []);
+            let shuffled = allPossible.sort(() => Math.random() - 0.5);
+            let selectedSkills = [...new Set(shuffled)].slice(0, skillCount);
+
+            // 7. Характер
+            let characterTrait = getRandomItem(traits);
+
+            // 8. Место появления
+            let spawnLocation = getRandomItem(regions);
+
+            // Заполнение карточки
+            document.getElementById('fio').textContent = fullName;
+            document.getElementById('origin').textContent = region;
+            document.getElementById('race').textContent = raceName;
+            document.getElementById('magic').textContent = magicType;
+            document.getElementById('affiliation').textContent = affiliation;
+            document.getElementById('skills').textContent = selectedSkills.join(', ');
+            document.getElementById('character').textContent = characterTrait;
+            document.getElementById('spawnLocation').textContent = spawnLocation;
+
+            // Показываем с анимацией
+            card.classList.add('visible');
+        }, 150);
+    }
+
+    window.onload = () => {
+        createParticles();
+        setTimeout(generateCharacter, 100);
+    };
+</script>
+</body>
+</html>
